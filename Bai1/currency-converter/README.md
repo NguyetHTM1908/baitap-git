@@ -1,0 +1,1 @@
+http://localhost:8080/currency-converter-1.0-SNAPSHOT/
