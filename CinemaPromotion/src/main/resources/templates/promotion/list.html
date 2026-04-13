@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Danh sách khuyến mãi</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <h2><i class="fas fa-ticket-alt" style="color: var(--primary);"></i> Danh sách khuyến mãi</h2>
+
+        <div th:if="${successMessage}" class="alert alert-success">
+            <i class="fas fa-check-circle"></i> <span th:text="${successMessage}"></span>
+        </div>
+
+        <div class="toolbar">
+            <a th:href="@{/promotions/create}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Thêm khuyến mãi
+            </a>
+
+            <!-- Search Form -->
+            <form th:action="@{/promotions}" method="get" class="search-form">
+                <div class="form-group">
+                    <label for="discount">Mức giảm giá</label>
+                    <input type="number" id="discount" name="discount" th:value="${discount}" class="form-control" placeholder="VNĐ">
+                </div>
+                <div class="form-group">
+                    <label for="startDate">N.Bắt Đầu</label>
+                    <input type="date" id="startDate" name="startDate" th:value="${startDate}" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="endDate">N.Kết Thúc</label>
+                    <input type="date" id="endDate" name="endDate" th:value="${endDate}" class="form-control">
+                </div>
+                <div class="form-group" style="justify-content: flex-end;">
+                    <button type="submit" class="btn btn-primary" style="height: 38px;">
+                        <i class="fas fa-search"></i> Tìm kiếm
+                    </button>
+                    <a th:href="@{/promotions}" class="btn btn-secondary" style="height: 38px; display: inline-flex; align-items: center; text-decoration: none;" th:if="${discount != null or startDate != null or endDate != null}">
+                        <i class="fas fa-times"></i> Hủy
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tiêu đề</th>
+                            <th>Thời gian bắt đầu</th>
+                            <th>Thời gian kết thúc</th>
+                            <th>Mức giảm giá</th>
+                            <th>Chi Tiết</th>
+                            <th style="width: 120px;">Chức năng</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${promotions.empty}">
+                            <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                                Không có chương trình khuyến mãi nào.
+                            </td>
+                        </tr>
+                        <tr th:each="p : ${promotions}">
+                            <td style="font-weight: 500;" th:text="${p.title}"></td>
+                            <td th:text="${#temporals.format(p.startDate, 'dd/MM/yyyy')}"></td>
+                            <td th:text="${#temporals.format(p.endDate, 'dd/MM/yyyy')}"></td>
+                            <td th:text="${#numbers.formatDecimal(p.discount, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></td>
+                            <td th:text="${p.detail}"></td>
+                            <td class="actions">
+                                <a href="#" class="btn btn-secondary" style="padding: 0.25rem 0.5rem;" title="Sửa">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form th:action="@{/promotions/delete/{id}(id=${p.id})}" method="post" style="display:inline;"
+                                      th:onsubmit="return confirmDelete('[[${p.title}]]');">
+                                    <button type="submit" class="btn btn-danger" style="padding: 0.25rem 0.5rem;" title="Xóa">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        function confirmDelete(title) {
+            return confirm('Bạn có muốn xóa Chương trình khuyến mãi ' + title + ' không?');
+        }
+    </script>
+</body>
+</html>
